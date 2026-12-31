@@ -1,23 +1,23 @@
 import type { Request, Response } from "express";
 import { WEBHOOK_EVENTS, HTTP_STATUS } from "../config/constants.js";
 import { companyDBService } from "../services/database/company.service.js";
+import { readSignedWebhook, type GenukaWebhook } from "../utils/webhook.js";
 
-interface WebhookEvent {
-  type: string;
-  data: Record<string, unknown>;
-  timestamp: number;
-  company_id: string;
-}
+type WebhookEvent = GenukaWebhook;
 
 export class WebhookController {
   async handle(req: Request, res: Response): Promise<void> {
     try {
-      const event = req.body as WebhookEvent;
+      const event = readSignedWebhook(typeof req.body === "string" ? req.body : "");
+
+      if (!event) {
+        res.status(401).json({ error: "Invalid signature" });
+        return;
+      }
 
       console.log("Webhook received:", {
         type: event.type,
         companyId: event.company_id,
-        timestamp: event.timestamp,
       });
 
       await this.processEvent(event);
@@ -121,52 +121,52 @@ export class WebhookController {
 
   // Order event handlers
   private async handleOrderCreated(event: WebhookEvent): Promise<void> {
-    console.log("Order created:", event.data);
+    console.log("Order created:", event.data.id);
     // TODO: Implement your order creation logic
   }
 
   private async handleOrderUpdated(event: WebhookEvent): Promise<void> {
-    console.log("Order updated:", event.data);
+    console.log("Order updated:", event.data.id);
     // TODO: Implement your order update logic
   }
 
   // Product event handlers
   private async handleProductCreated(event: WebhookEvent): Promise<void> {
-    console.log("Product created:", event.data);
+    console.log("Product created:", event.data.id);
     // TODO: Implement your product creation logic
   }
 
   private async handleProductUpdated(event: WebhookEvent): Promise<void> {
-    console.log("Product updated:", event.data);
+    console.log("Product updated:", event.data.id);
     // TODO: Implement your product update logic
   }
 
   // Subscription event handlers
   private async handleSubscriptionCreated(event: WebhookEvent): Promise<void> {
-    console.log("Subscription created:", event.data);
+    console.log("Subscription created:", event.data.id);
     // TODO: Implement your subscription creation logic
   }
 
   private async handleSubscriptionUpdated(event: WebhookEvent): Promise<void> {
-    console.log("Subscription updated:", event.data);
+    console.log("Subscription updated:", event.data.id);
     // TODO: Implement your subscription update logic
   }
 
   private async handleSubscriptionCancelled(
     event: WebhookEvent
   ): Promise<void> {
-    console.log("Subscription cancelled:", event.data);
+    console.log("Subscription cancelled:", event.data.id);
     // TODO: Implement your subscription cancellation logic
   }
 
   // Payment event handlers
   private async handlePaymentSucceeded(event: WebhookEvent): Promise<void> {
-    console.log("Payment succeeded:", event.data);
+    console.log("Payment succeeded:", event.data.id);
     // TODO: Implement your payment success logic
   }
 
   private async handlePaymentFailed(event: WebhookEvent): Promise<void> {
-    console.log("Payment failed:", event.data);
+    console.log("Payment failed:", event.data.id);
     // TODO: Implement your payment failure logic
   }
 }
