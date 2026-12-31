@@ -10,6 +10,8 @@ validateEnv();
 const app = express();
 
 // Middleware
+// The webhook signature is checked on the raw body, before any JSON parsing.
+app.use("/api/auth/webhook", express.text({ type: "*/*", limit: "2mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

@@ -32,12 +32,11 @@ export class CallbackController {
       });
 
       // Create session for the authenticated company
-      const tokenResponse = await sessionService.createSession(
+      await sessionService.createSession(
         result.companyId,
         res,
       );
 
-      console.log("token response", tokenResponse);
       const redirectUrl = decodeURIComponent(redirect_to as string);
 
       res.redirect(redirectUrl);

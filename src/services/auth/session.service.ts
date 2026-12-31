@@ -26,7 +26,10 @@ interface SessionPayload extends JWTPayload {
  */
 export class SessionService {
   private getSecret() {
-    return new TextEncoder().encode(env.genuka.clientSecret);
+    if (env.sessionSecret.length < 32) {
+      throw new Error("SESSION_SECRET is missing or shorter than 32 characters");
+    }
+    return new TextEncoder().encode(env.sessionSecret);
   }
 
   /**

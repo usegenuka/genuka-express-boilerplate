@@ -5,6 +5,7 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || '4000', 10),
   appUrl: process.env.APP_URL || 'http://localhost:4000',
+  sessionSecret: process.env.SESSION_SECRET || '',
 
   // Database
   database: {
@@ -30,6 +31,7 @@ export function validateEnv(): void {
     'DATABASE_URL',
     'GENUKA_CLIENT_ID',
     'GENUKA_CLIENT_SECRET',
+    'SESSION_SECRET',
   ];
 
   const missing = required.filter((key) => !process.env[key]);
